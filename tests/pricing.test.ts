@@ -7,6 +7,7 @@ const tokens = { input: 1_000_000, output: 0, cache_read: 0, cache_write: 0, cac
 describe('pricing', () => {
   it('prices a dated snapshot like the family it belongs to', () => {
     expect(rateFor('claude-haiku-4-5-20251001')).toEqual(rateFor('claude-haiku-4-5'));
+    expect(rateFor('gpt-4o-2024-11-20')).toEqual(rateFor('gpt-4o'));
   });
 
   it('picks the longest family, not the first that matches', () => {
@@ -16,6 +17,15 @@ describe('pricing', () => {
 
   it('will not treat a near-miss as a match', () => {
     expect(rateFor('claude-opus-5000')).toBeNull();
+    expect(rateFor('gpt-4.1-mini')).toBeNull();
+    expect(rateFor('gpt-5.4')).toBeNull();
+    expect(rateFor('gemini-2.5-flash-lite')).toBeNull();
+    expect(rateFor('claude-opus-5-6')).toBeNull();
+  });
+
+  it('prices specific new models accurately', () => {
+    expect(rateFor('gpt-4o-mini')?.input).toBe(0.15);
+    expect(rateFor('gpt-5.5')?.input).toBe(5);
   });
 
   it('returns null for an unknown model rather than calling it free', () => {
